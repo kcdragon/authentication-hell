@@ -10,8 +10,11 @@ class SignUpAndSignInTest < ApplicationSystemTestCase
     fill_in "Confirm your password", with: "secretpassword"
     click_on "Create account"
 
+    assert_current_path confirmation_pending_path
+    assert_text "newplayer@example.com"
+
+    click_on "Back to sign in"
     assert_current_path new_session_path
-    assert_text "Check your email to confirm"
 
     user = User.find_by!(email_address: "newplayer@example.com")
     assert_not user.confirmed?

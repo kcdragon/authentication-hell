@@ -105,6 +105,6 @@ group :test do
   # matter: the npm `playwright` package must match playwright-ruby-client's
   # COMPATIBLE_PLAYWRIGHT_VERSION, which bin/setup installs automatically. Bump
   # both gems together and re-run bin/setup so the JS side stays in sync.
-  gem "capybara-playwright-driver", "0.5.9"
-  gem "playwright-ruby-client", "1.60.0"
+  gem "capybara-playwright-driver", "0.5.15"
+  gem "playwright-ruby-client", "1.65.1"
 end
