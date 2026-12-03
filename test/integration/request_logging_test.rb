@@ -2,6 +2,7 @@ require "test_helper"
 
 class RequestLoggingTest < ActionDispatch::IntegrationTest
   setup do
+    SemanticLogger.flush
     @log = StringIO.new
     @appender = SemanticLogger.add_appender(io: @log, level: :info)
     @previous_level = Rails.logger.level
