@@ -1,0 +1,6 @@
+rails:
+  path: .
+  credentials:
+    development: op://Agents/Authentication Hell Development Key/password
+    test: op://Agents/Authentication Hell Test Key/password
+    production: op://Personal/Authentication Hell/Keys/PRODUCTION_KEY
