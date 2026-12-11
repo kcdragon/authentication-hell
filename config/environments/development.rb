@@ -45,6 +45,8 @@ Rails.application.configure do
   # from PORT so links work under Conductor workspaces (which assign a dynamic port).
   config.action_mailer.default_url_options = { host: "localhost", port: ENV.fetch("PORT", 3000) }
 
+  config.x.webauthn.follows_request_origin = true
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 

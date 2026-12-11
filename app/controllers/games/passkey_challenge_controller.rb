@@ -31,7 +31,7 @@ class Games::PasskeyChallengeController < ApplicationController
   def complete
     raise WebAuthn::Error unless Current.session.game_challenges.exists?(kind: "passkey")
 
-    webauthn_credential = WebAuthn::Credential.from_get(credential_param)
+    webauthn_credential = WebAuthn::Credential.from_get(credential_param, relying_party: webauthn_relying_party)
     stored = Current.user.webauthn_credentials.find_by(external_id: webauthn_credential.id)
     raise WebAuthn::Error unless stored
 

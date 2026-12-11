@@ -20,7 +20,7 @@ class Webauthn::CredentialsController < ApplicationController
   end
 
   def create
-    webauthn_credential = WebAuthn::Credential.from_create(credential_param)
+    webauthn_credential = WebAuthn::Credential.from_create(credential_param, relying_party: webauthn_relying_party)
     webauthn_credential.verify(session.delete(:webauthn_creation_challenge))
 
     if Current.user

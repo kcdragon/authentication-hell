@@ -14,7 +14,7 @@ class Webauthn::AuthenticationsController < ApplicationController
   end
 
   def create
-    webauthn_credential = WebAuthn::Credential.from_get(credential_param)
+    webauthn_credential = WebAuthn::Credential.from_get(credential_param, relying_party: webauthn_relying_party)
     stored = WebauthnCredential.find_by(external_id: webauthn_credential.id)
 
     raise WebAuthn::Error unless stored
