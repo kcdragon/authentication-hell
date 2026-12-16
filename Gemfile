@@ -61,7 +61,7 @@ gem "thruster", require: false
 gem "activestorage-hotcell-client"
 
 # Admin dashboard at /admin, gated to super admins (see config/initializers/avo.rb)
-gem "avo", "~> 3.34.6"
+gem "avo", "~> 4.0"
 
 # Error monitoring in production (see config/initializers/honeybadger.rb)
 group :production do
