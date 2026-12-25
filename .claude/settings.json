@@ -1,4 +1,18 @@
 {
+  "enabledMcpjsonServers": ["honeybadger"],
+  "permissions": {
+    "allow": [
+      "mcp__honeybadger__get_*",
+      "mcp__honeybadger__list_*",
+      "mcp__honeybadger__query_insights",
+      "mcp__honeybadger__search_tools"
+    ],
+    "ask": [
+      "mcp__honeybadger__create_*",
+      "mcp__honeybadger__update_*",
+      "mcp__honeybadger__delete_*"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {

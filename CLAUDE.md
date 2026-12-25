@@ -108,6 +108,16 @@ Game art must be bare PNGs (only critical chunks such as IHDR/IDAT/IEND, no anci
 
 In development, `/game` boots to a Play/Edit menu; the editor (`game/mygame/app/editor/`, plus `Editor::*` on the Rails side) authors levels visually and saves them as JSON through dev-only endpoints. New levels are drafts in the gitignored, worktree-shared `level_drafts/`; promoting from the editor moves them to the committed `game/mygame/data/levels/`, which `JsonLevel` rebuilds into playable levels.
 
+## MCP servers
+
+Claude and Codex get Honeybadger's MCP server from this repo. Factory's is set up globally on each computer, so don't repeat it here. Add or change a server in all three files:
+
+- `.mcp.json`: the server, for Claude.
+- `.claude/settings.json`: its approval (`enabledMcpjsonServers`), read tools under `allow`, write tools under `ask`.
+- `.codex/config.toml`: the server, for Codex. `default_tools_approval_mode = "writes"` asks before any tool the server doesn't mark read-only, except in Codex started with `--dangerously-bypass-approvals-and-sandbox` (as Factory's triage does), which never asks.
+
+Sign in once on each computer, from this repo: `claude mcp login honeybadger` and `codex mcp login honeybadger`. Both use OAuth and keep the token outside Git; never put a credential in these files. A server of the same name added with `claude mcp add` hides the tracked one; `claude mcp get honeybadger` shows which is in use.
+
 ## Secrets
 
 Never invent placeholder encryption keys or API tokens. If a real secret is needed, ask Mike to add it via `bin/rails credentials:edit`.
