@@ -1,0 +1,3 @@
+[mcp_servers.honeybadger]
+url = "https://mcp.honeybadger.io/mcp"
+default_tools_approval_mode = "writes"
