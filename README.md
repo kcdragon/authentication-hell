@@ -123,3 +123,7 @@ The production `/play` bundle is built automatically — the `.kamal/hooks/pre-b
 hook runs `RAILS_ENV=production bin/build-game` before each image build, so the
 fresh bundle (`public/production_game_assets/`) is baked into the image. No manual
 `bin/build-game` step is needed.
+
+`bin/kamal deploy` doesn't touch the HotCell accessory. After changing `hotcell/` or the
+accessory's config in `config/deploy.yml`, run `bin/deploy-hotcell` first, then
+`bin/kamal deploy`.
