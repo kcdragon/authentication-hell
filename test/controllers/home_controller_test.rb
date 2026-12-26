@@ -24,4 +24,20 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", game_path
   end
+
+  test "banner and social preview images are small enough for site audits" do
+    get root_url
+
+    banner_url = css_select("img[src*='rubyconf-2026-banner']").sole["src"]
+    open_graph_url = css_select("meta[property='og:image']").sole["content"]
+    twitter_url = css_select("meta[name='twitter:image']").sole["content"]
+
+    [ banner_url, open_graph_url, twitter_url ].each do |image_url|
+      get image_url
+
+      assert_response :success
+      assert_match %r{\Aimage/}, response.media_type
+      assert_operator response.body.bytesize, :<, 100.kilobytes, image_url
+    end
+  end
 end
