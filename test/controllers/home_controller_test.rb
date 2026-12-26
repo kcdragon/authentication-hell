@@ -36,6 +36,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       get image_url
 
       assert_response :success
+      assert_match %r{\Aimage/}, response.media_type
       assert_operator response.body.bytesize, :<, 100.kilobytes, image_url
     end
   end
