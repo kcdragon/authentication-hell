@@ -9,7 +9,7 @@ module JobRequestId
   end
 
   def perform_now
-    return super if enqueuing_request_id.nil?
+    return super if enqueuing_request_id.blank?
 
     SemanticLogger.named_tagged(request_id: enqueuing_request_id) { super }
   end

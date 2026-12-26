@@ -25,6 +25,14 @@ class JobRequestIdTest < ActiveJob::TestCase
     assert_nil RecordsRequestIdJob.request_id_seen
   end
 
+  test "keeps the request id tag already there when the job's own is empty" do
+    serialized = RecordsRequestIdJob.new.serialize.merge("request_id" => "")
+
+    SemanticLogger.named_tagged(request_id: "outer") { ActiveJob::Base.execute(serialized) }
+
+    assert_equal "outer", RecordsRequestIdJob.request_id_seen
+  end
+
   test "keeps the original request id when a job is re-enqueued for a retry" do
     serialized = SemanticLogger.named_tagged(request_id: "req-123") { RecordsRequestIdJob.new.serialize }
     retried = RecordsRequestIdJob.deserialize(serialized)
