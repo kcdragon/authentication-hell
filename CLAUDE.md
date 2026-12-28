@@ -113,7 +113,7 @@ In development, `/game` boots to a Play/Edit menu; the editor (`game/mygame/app/
 Claude and Codex get Honeybadger's MCP server from this repo. Factory's is set up globally on each computer, so don't repeat it here. Add or change a server in all three files:
 
 - `.mcp.json`: the server, for Claude.
-- `.claude/settings.json`: its approval (`enabledMcpjsonServers`), read tools under `allow`, write tools under `ask`.
+- `.claude/settings.json`: its approval (`enabledMcpjsonServers`), read tools under `allow`, write tools under `ask`. The exception is Honeybadger's `update_fault`, under `allow` so agents can resolve the errors they fix; its other update tools are listed under `ask` by name, because an `ask` rule that matches `update_fault` would beat the `allow`.
 - `.codex/config.toml`: the server, for Codex. `default_tools_approval_mode = "writes"` asks before any tool the server doesn't mark read-only, except in Codex started with `--dangerously-bypass-approvals-and-sandbox` (as Factory's triage does), which never asks.
 
 Sign in once on each computer, from this repo: `claude mcp login honeybadger` and `codex mcp login honeybadger`. Both use OAuth and keep the token outside Git; never put a credential in these files. A server of the same name added with `claude mcp add` hides the tracked one; `claude mcp get honeybadger` shows which is in use.
