@@ -19,6 +19,8 @@ The release zip unzips to `dragonruby-macos/` (engine + a stock `mygame/`). Repl
 4. `bin/build-game`, then confirm the new engine actually shipped: `grep -c Module.HEAPU8.set public/<env>_game_assets/*/dragonruby-wasm.js` (0 on 7.7+; nonzero = stale stub leaked). Load `/game`.
 5. **Confirm the iframe loader patch still applies** (see below). If `bin/build-game` aborts with `Loader iframe guard not found`, the upgrade changed the loader — re-point the patch before continuing.
 
+6. Upgrade the deploy runner too: unzip the same release's Linux build into the runner user's `~/dragonruby-linux-amd64` on the desktop PC. Deploys stop at `bin/install-game-engine` until its build matches `game/VERSION.txt`.
+
 ## iframe loader patch
 
 We serve the game inside a same-origin `<iframe>` (`/game/frame` on `/game`). DragonRuby's HTML5 loader (`dragonruby-html5-loader.js`) hardcodes a guard that refuses to boot inside an iframe on Safari/Firefox — it swaps the frame for a `target='_top'` "Click Here to Load Game" link that escapes into the full window. `bin/build-game` neutralizes this after unzip by rewriting the guard's condition to `if (false)`, matching this exact line:

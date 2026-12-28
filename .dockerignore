@@ -59,3 +59,9 @@
 /Dockerfile*
 
 /hotcell/
+
+/game/dragonruby
+/game/dragonruby-publish
+/game/dragonruby-httpd
+/game/.dragonruby/
+/game/builds/

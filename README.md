@@ -116,14 +116,28 @@ events the app already reports.
 Deploys run via **Kamal** (Docker) to https://authenticationhell.com:
 
 ```bash
-bin/kamal deploy
+gh workflow run deploy.yml          # what Factory's Deploy runs; -f ref=<branch|tag|sha> for another commit on main
+bin/kamal deploy                    # by hand, from a computer with the engine and production.key
 ```
+
+The [Deploy workflow](.github/workflows/deploy.yml) runs on the desktop PC's self-hosted runner
+(labels `self-hosted`, `deploy`), registered to this repository. It needs:
+
+- **Secrets** in the `production` environment: `RAILS_MASTER_KEY` (the production key),
+  `KAMAL_REGISTRY_PASSWORD` (a GHCR token that can write packages), and `SSH_PRIVATE_KEY`
+  (a key authorized as root on the server).
+- **The Linux DragonRuby engine**, unzipped in the runner user's `~/dragonruby-linux-amd64`, at the
+  build in `game/VERSION.txt`. `bin/install-game-engine` copies it into the checkout and stops the
+  deploy if the builds differ, so upgrade it there when you upgrade the engine here.
+
+This repository is public, so its Actions settings must require approval for **all external
+contributors**: otherwise a stranger's pull request could run code on that runner.
 
 The production `/play` bundle is built automatically — the `.kamal/hooks/pre-build`
 hook runs `RAILS_ENV=production bin/build-game` before each image build, so the
 fresh bundle (`public/production_game_assets/`) is baked into the image. No manual
 `bin/build-game` step is needed.
 
-`bin/kamal deploy` doesn't touch the HotCell accessory. After changing `hotcell/` or the
-accessory's config in `config/deploy.yml`, run `bin/deploy-hotcell` first, then
-`bin/kamal deploy`.
+`bin/kamal deploy` doesn't touch the HotCell accessory. The workflow runs `bin/deploy-hotcell`
+first, which builds and reboots the cell only when `hotcell/` or `config/deploy.yml` changed. By
+hand, run it before `bin/kamal deploy` after changing either.

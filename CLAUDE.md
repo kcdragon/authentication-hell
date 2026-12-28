@@ -15,10 +15,10 @@ One repo, two things:
 
 ### Stack
 - **Rails 8.2.0.alpha** tracking `rails/rails` `main` (`bundle update rails --conservative` pulls new commits), required by HotCell until 8.2 ships. **Ruby 4.0.10** (`.ruby-version`).
-- **Uploaded images are processed in a [HotCell](https://github.com/basecamp/hotcell) sidecar**, not in Rails: avatar analysis and variants run libvips in the `active_storage` cell (no network, no secrets, read-only). The app has no libvips or `ruby-vips`. The cell lives in `hotcell/` (its own Gemfile, Dockerfile, limits) and `bin/hotcell` runs it locally; the dev server and the test suite start it for you. Its sockets are under `$XDG_RUNTIME_DIR/hotcell-<checkout hash>` because worktree paths exceed the 108-byte socket limit. In production it's the `active_storage` Kamal accessory; ship cell changes with `bin/deploy-hotcell` (Kamal never rebuilds accessories on `kamal deploy`). Its socket volume is named `authentication_hell-hotcell-sockets` because other apps on the host run cells too: with a shared name, whichever cell booted last answers every app.
+- **Uploaded images are processed in a [HotCell](https://github.com/basecamp/hotcell) sidecar**, not in Rails: avatar analysis and variants run libvips in the `active_storage` cell (no network, no secrets, read-only). The app has no libvips or `ruby-vips`. The cell lives in `hotcell/` (its own Gemfile, Dockerfile, limits) and `bin/hotcell` runs it locally; the dev server and the test suite start it for you. Its sockets are under `$XDG_RUNTIME_DIR/hotcell-<checkout hash>` because worktree paths exceed the 108-byte socket limit. In production it's the `active_storage` Kamal accessory; the Deploy workflow ships cell changes with `bin/deploy-hotcell` (Kamal never rebuilds accessories on `kamal deploy`). Its socket volume is named `authentication_hell-hotcell-sockets` because other apps on the host run cells too: with a shared name, whichever cell booted last answers every app.
 - **SQLite** everywhere including production (separate files per concern under `storage/`); **Solid Queue/Cache/Cable**, no Redis.
 - **Hotwire** (Turbo + Stimulus), **importmap** (no JS bundler), **Propshaft**, **Tailwind** via `tailwindcss-rails`. npm is only for dev tools: Playwright (system tests) and the herb ERB linter (`bin/herb`).
-- Deploy via **Kamal** (Docker) to the real host in `config/deploy.yml` (`authenticationhell.com`).
+- Deploy via **Kamal** (Docker) to the real host in `config/deploy.yml` (`authenticationhell.com`), through `.github/workflows/deploy.yml` (Factory's Deploy) on the desktop PC's self-hosted runner, which builds the game with its own Linux copy of the engine. What it needs is in the README's Deployment section.
 
 ### Commands
 ```bash
@@ -39,7 +39,7 @@ bin/ci                 # full CI pipeline locally (config/ci.rb)
 `dev-server start` runs `bin/dev` with `PORT` set, which runs `Procfile.dev` under foreman: web, Tailwind watcher (`css`), game watcher (`game`, `bin/watch-game`) and the HotCell sidecar (`cell`). Never run `bin/dev` directly, and never plain `bin/setup` (it execs `bin/dev` on 3000).
 
 ### CI
-There's no cloud CI — `bin/ci` (defined by `config/ci.rb`) runs everything. A `PostToolUse` hook in `.claude/settings.json` runs `bin/ci` automatically after every `git push` — don't run it yourself after pushing.
+There's no cloud CI (the only workflow is the deploy) — `bin/ci` (defined by `config/ci.rb`) runs everything. A `PostToolUse` hook in `.claude/settings.json` runs `bin/ci` automatically after every `git push` — don't run it yourself after pushing.
 
 RuboCop and Brakeman exclude only the upstream engine dirs (`game/{builds,docs,logs,samples,tmp,.dragonruby}`), DragonRuby's `game/mygame/app/repl.rb`, and the `talks/` decks (see `.rubocop.yml` / `config/brakeman.yml`). Everything else under `game/mygame/` is linted — intended.
 

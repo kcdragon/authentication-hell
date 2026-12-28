@@ -1,13 +1,20 @@
 #!/bin/sh
 set -e
 
-IMAGE=ghcr.io/kcdragon/authentication-hell-hotcell:latest
+cd "$(dirname "$0")/.."
+
+if ! git diff --quiet HEAD -- hotcell config/deploy.yml; then
+  echo "Commit your changes to hotcell/ and config/deploy.yml first: the image is tagged by commit." >&2
+  exit 1
+fi
+
+IMAGE="ghcr.io/kcdragon/authentication-hell-hotcell:$(bin/hotcell-image-tag)"
+
+if bin/kamal accessory details active_storage | grep -F "$IMAGE" | grep -q "Up "; then
+  echo "The cell already runs $IMAGE"
+  exit 0
+fi
 
 docker build --pull --platform linux/amd64 -t "$IMAGE" hotcell
 docker push "$IMAGE"
-
-if bin/kamal accessory details active_storage 2>/dev/null | grep -q "Up "; then
-  bin/kamal accessory reboot active_storage
-else
-  bin/kamal accessory boot active_storage
-fi
+bin/kamal accessory reboot active_storage
