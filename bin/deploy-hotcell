@@ -9,12 +9,21 @@ if ! git diff --quiet HEAD -- hotcell config/deploy.yml; then
 fi
 
 IMAGE="ghcr.io/kcdragon/authentication-hell-hotcell:$(bin/hotcell-image-tag)"
+CONTAINER=authentication_hell-active_storage
 
-if bin/kamal accessory details active_storage | grep -F "$IMAGE" | grep -q "Up "; then
-  echo "The cell already runs $IMAGE"
-  exit 0
-fi
+details=$(bin/kamal accessory details active_storage)
+running=$(printf '%s\n' "$details" | grep -F "$IMAGE" | grep "Up " || true)
 
-docker build --pull --platform linux/amd64 -t "$IMAGE" hotcell
-docker push "$IMAGE"
-bin/kamal accessory reboot active_storage
+case "$running" in
+  "" | *"(unhealthy)"*)
+    git archive HEAD:hotcell | docker build --pull --platform linux/amd64 -t "$IMAGE" -
+    docker push "$IMAGE"
+    bin/kamal accessory reboot active_storage
+    ;;
+  *"(healthy)"*)
+    echo "The cell already runs $IMAGE"
+    exit 0
+    ;;
+esac
+
+bin/kamal server exec "for attempt in \$(seq 1 24); do health=\$(docker inspect --format '{{.State.Health.Status}}' $CONTAINER); [ \"\$health\" = healthy ] && echo The cell is healthy && exit 0; sleep 5; done; docker logs --tail 50 $CONTAINER 2>&1; echo The cell never became healthy: \$health; exit 1"
