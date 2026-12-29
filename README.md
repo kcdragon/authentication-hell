@@ -128,7 +128,7 @@ The [Deploy workflow](.github/workflows/deploy.yml) runs on the desktop PC's sel
   (a key authorized as root on the server).
 - **The Linux DragonRuby engine**, unzipped in the runner user's `~/dragonruby-linux-amd64`, at the
   build in `game/VERSION.txt`. `bin/install-game-engine` copies it into the checkout and stops the
-  deploy if the builds differ, so upgrade it there when you upgrade the engine here.
+  deploy if the builds differ, so upgrade it there when you upgrade the engine here, with rowhome-labs-infra's `bin/dragonruby-engine`.
 
 This repository is public, so its Actions settings must require approval for **all external
 contributors**: otherwise a stranger's pull request could run code on that runner.
