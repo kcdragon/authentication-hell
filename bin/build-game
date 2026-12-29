@@ -76,7 +76,7 @@ FileUtils.rm_f(index)
 # every browser then takes the loader's normal loadLoadMainModule() path.
 loader   = File.join(dest, "dragonruby-html5-loader.js")
 original = File.read(loader)
-guard    = "if (isSafari() || isMobileSafari() || isAndroid() || isNestedIFrame() || isFirefox()) {"
+guard    = "if (isSafari() || isMobileSafari() || isAndroid() || isNestedIFrame() || isFirefox() || isUnevenZoom()) {"
 patched  = original.sub(guard, "if (false) { // authentication-hell: always boot inside our isolated iframe")
 abort "Loader iframe guard not found — DragonRuby loader changed; re-check bin/build-game patch" if patched == original
 File.write(loader, patched)
