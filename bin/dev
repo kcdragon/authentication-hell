@@ -7,7 +7,7 @@ fi
 
 # Default to port 3000 if not specified
 export PORT="${PORT:-3000}"
-export GAME_SERVER_ORIGIN="${GAME_SERVER_ORIGIN:-http://localhost:$PORT}"
+export WEB_PORT="$PORT"
 
 # Let the debug gem allow remote connections,
 # but avoid loading until `debugger` is called
