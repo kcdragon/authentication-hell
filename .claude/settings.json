@@ -5,11 +5,19 @@
       "mcp__honeybadger__get_*",
       "mcp__honeybadger__list_*",
       "mcp__honeybadger__query_insights",
-      "mcp__honeybadger__search_tools"
+      "mcp__honeybadger__search_tools",
+      "mcp__honeybadger__update_fault"
     ],
     "ask": [
       "mcp__honeybadger__create_*",
-      "mcp__honeybadger__update_*",
+      "mcp__honeybadger__update_alarm",
+      "mcp__honeybadger__update_check_in",
+      "mcp__honeybadger__update_dashboard",
+      "mcp__honeybadger__update_fault_comment",
+      "mcp__honeybadger__update_ingestion_key",
+      "mcp__honeybadger__update_integration",
+      "mcp__honeybadger__update_project",
+      "mcp__honeybadger__update_site",
       "mcp__honeybadger__delete_*"
     ]
   },

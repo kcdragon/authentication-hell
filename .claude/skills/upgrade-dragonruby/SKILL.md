@@ -18,6 +18,8 @@ The release zip unzips to `dragonruby-macos/` (engine + a stock `mygame/`). Repl
 3. Read the new `game/CHANGELOG-CURR.txt` — engine WASM fixes can let us drop client-side workarounds in `app/views/games/frame.html.erb`.
 4. `bin/build-game`, then confirm the new engine actually shipped: `grep -c Module.HEAPU8.set public/<env>_game_assets/*/dragonruby-wasm.js` (0 on 7.7+; nonzero = stale stub leaked). Load `/game`.
 5. **Confirm the iframe loader patch still applies** (see below). If `bin/build-game` aborts with `Loader iframe guard not found`, the upgrade changed the loader — re-point the patch before continuing.
+6. Compare the new stock page, `game/.dragonruby/stubs/html5/stub/index.html`, with the old one, and carry changes to its canvas CSS over to `app/views/layouts/game_frame.html.erb`. We serve our own page, so they don't arrive by themselves.
+7. Once the PR merges, copy the same engine into the **main checkout's** `game/` too. New worktrees get the gitignored binaries from there (`.worktreeinclude`), so a stale copy makes every later build use the old engine, or abort on the loader guard. `strings game/dragonruby | grep dragonruby-httpd/` prints the build it really is, to compare with `game/VERSION.txt` (which upstream ships with one extra character on the end of the hash; leave it).
 
 6. Upgrade the deploy runner too: unzip the same release's Linux build into the runner user's `~/dragonruby-linux-amd64` on the desktop PC. Deploys stop at `bin/install-game-engine` until its build matches `game/VERSION.txt`.
 
@@ -26,7 +28,7 @@ The release zip unzips to `dragonruby-macos/` (engine + a stock `mygame/`). Repl
 We serve the game inside a same-origin `<iframe>` (`/game/frame` on `/game`). DragonRuby's HTML5 loader (`dragonruby-html5-loader.js`) hardcodes a guard that refuses to boot inside an iframe on Safari/Firefox — it swaps the frame for a `target='_top'` "Click Here to Load Game" link that escapes into the full window. `bin/build-game` neutralizes this after unzip by rewriting the guard's condition to `if (false)`, matching this exact line:
 
 ```js
-if (isSafari() || isMobileSafari() || isAndroid() || isNestedIFrame() || isFirefox()) {
+if (isSafari() || isMobileSafari() || isAndroid() || isNestedIFrame() || isFirefox() || isUnevenZoom()) {
 ```
 
 The patch **aborts the build** if that line is missing, so an upgrade that rewrites the loader fails loudly instead of silently reshipping the Safari-escapes-iframe bug. To fix after an upgrade:
