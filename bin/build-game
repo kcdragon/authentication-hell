@@ -17,13 +17,13 @@ def system!(*args) = system(*args, exception: true)
 
 # The game runs as WASM in the browser and can't read env vars at runtime, so
 # bake the Rails server origin (scheme + host[:port]) into the bundle here. Dev
-# targets the local server's port (CONDUCTOR_PORT under Conductor, else the PORT
-# bin/dev and dev-server set, else 3000); any other
-# environment must pass GAME_SERVER_ORIGIN so we never ship a localhost build.
+# targets the local server: bin/dev sets WEB_PORT, because foreman gives each
+# process its own PORT; run directly, this uses CONDUCTOR_PORT, PORT or 3000.
+# Any other environment must pass GAME_SERVER_ORIGIN so we never ship a localhost build.
 # main.rb reads this file.
 origin =
   if RAILS_ENV == "development"
-    port = ENV["CONDUCTOR_PORT"] || ENV["PORT"] || "3000"
+    port = ENV["CONDUCTOR_PORT"] || ENV["WEB_PORT"] || ENV["PORT"] || "3000"
     ENV.fetch("GAME_SERVER_ORIGIN", "http://localhost:#{port}")
   else
     ENV.fetch("GAME_SERVER_ORIGIN") { abort "Set GAME_SERVER_ORIGIN for a #{RAILS_ENV} build (e.g. https://authenticationhell.com)" }
