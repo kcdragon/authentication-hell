@@ -121,7 +121,7 @@ builder:
 
 accessories:
   active_storage:
-    image: ghcr.io/kcdragon/authentication-hell-hotcell:latest
+    image: ghcr.io/kcdragon/authentication-hell-hotcell:<%= `bin/hotcell-image-tag`.strip %>
     roles: [ web ]
     network: none
     volumes:

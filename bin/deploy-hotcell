@@ -1,13 +1,29 @@
 #!/bin/sh
 set -e
 
-IMAGE=ghcr.io/kcdragon/authentication-hell-hotcell:latest
+cd "$(dirname "$0")/.."
 
-docker build --pull --platform linux/amd64 -t "$IMAGE" hotcell
-docker push "$IMAGE"
-
-if bin/kamal accessory details active_storage 2>/dev/null | grep -q "Up "; then
-  bin/kamal accessory reboot active_storage
-else
-  bin/kamal accessory boot active_storage
+if ! git diff --quiet HEAD -- hotcell config/deploy.yml; then
+  echo "Commit your changes to hotcell/ and config/deploy.yml first: the image is tagged by commit." >&2
+  exit 1
 fi
+
+IMAGE="ghcr.io/kcdragon/authentication-hell-hotcell:$(bin/hotcell-image-tag)"
+CONTAINER=authentication_hell-active_storage
+
+details=$(bin/kamal accessory details active_storage)
+running=$(printf '%s\n' "$details" | grep -F "$IMAGE" | grep "Up " || true)
+
+case "$running" in
+  "" | *"(unhealthy)"*)
+    git archive HEAD:hotcell | docker build --pull --platform linux/amd64 -t "$IMAGE" -
+    docker push "$IMAGE"
+    bin/kamal accessory reboot active_storage
+    ;;
+  *"(healthy)"*)
+    echo "The cell already runs $IMAGE"
+    exit 0
+    ;;
+esac
+
+bin/kamal server exec "for attempt in \$(seq 1 24); do health=\$(docker inspect --format '{{.State.Health.Status}}' $CONTAINER); [ \"\$health\" = healthy ] && echo The cell is healthy && exit 0; sleep 5; done; docker logs --tail 50 $CONTAINER 2>&1; echo The cell never became healthy: \$health; exit 1"

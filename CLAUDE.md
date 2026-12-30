@@ -7,7 +7,7 @@ Guidance for Claude Code (claude.ai/code) working in this repo.
 One repo, two things:
 
 1. **A Rails 8.2 (edge) web app** (root) — a gamified auth system: a full credential stack (sign-up, sign-in, email confirmation, password reset, TOTP 2FA, recovery codes, WebAuthn passkeys, profile, achievements) wrapped around an embedded game where colliding with an enemy forces re-authentication mid-play.
-2. **DragonRuby GTK** under `game/` — our game source in `game/mygame/`, plus the upstream engine files. The engine binaries (`game/dragonruby`, `game/dragonruby-publish`, `game/.dragonruby/`) are gitignored per the DragonRuby license, macOS-only, and copied into each worktree through `.worktreeinclude`. Everything under `game/` except `game/mygame/` is upstream; treat it as a tool, not our code.
+2. **DragonRuby GTK** under `game/` — our game source in `game/mygame/`, plus the upstream engine files. The engine binaries (`game/dragonruby`, `game/dragonruby-publish`, `game/.dragonruby/`) are gitignored per the DragonRuby license. The checkout's copy is the macOS build, copied into each worktree through `.worktreeinclude`; the deploy runner keeps the Linux build. Everything under `game/` except `game/mygame/` is upstream; treat it as a tool, not our code.
 
 **How they connect:** `bin/build-game` packages `game/mygame/` to an HTML5/WASM bundle in `public/<env>_game_assets/<digest>/` (gitignored build artifact); Rails serves it at `/game` via `GamesController`. See "DragonRuby game served at /game".
 
@@ -15,16 +15,16 @@ One repo, two things:
 
 ### Stack
 - **Rails 8.2.0.alpha** tracking `rails/rails` `main` (`bundle update rails --conservative` pulls new commits), required by HotCell until 8.2 ships. **Ruby 4.0.10** (`.ruby-version`).
-- **Uploaded images are processed in a [HotCell](https://github.com/basecamp/hotcell) sidecar**, not in Rails: avatar analysis and variants run libvips in the `active_storage` cell (no network, no secrets, read-only). The app has no libvips or `ruby-vips`. The cell lives in `hotcell/` (its own Gemfile, Dockerfile, limits) and `bin/hotcell` runs it locally; the dev server and the test suite start it for you. Its sockets are under `$XDG_RUNTIME_DIR/hotcell-<checkout hash>` because worktree paths exceed the 108-byte socket limit. In production it's the `active_storage` Kamal accessory; ship cell changes with `bin/deploy-hotcell` (Kamal never rebuilds accessories on `kamal deploy`). Its socket volume is named `authentication_hell-hotcell-sockets` because other apps on the host run cells too: with a shared name, whichever cell booted last answers every app.
+- **Uploaded images are processed in a [HotCell](https://github.com/basecamp/hotcell) sidecar**, not in Rails: avatar analysis and variants run libvips in the `active_storage` cell (no network, no secrets, read-only). The app has no libvips or `ruby-vips`. The cell lives in `hotcell/` (its own Gemfile, Dockerfile, limits) and `bin/hotcell` runs it locally; the dev server and the test suite start it for you. Its sockets are under `$XDG_RUNTIME_DIR/hotcell-<checkout hash>` because worktree paths exceed the 108-byte socket limit. In production it's the `active_storage` Kamal accessory; the Deploy workflow ships cell changes with `bin/deploy-hotcell` (Kamal never rebuilds accessories on `kamal deploy`). Its socket volume is named `authentication_hell-hotcell-sockets` because other apps on the host run cells too: with a shared name, whichever cell booted last answers every app.
 - **SQLite** everywhere including production (separate files per concern under `storage/`); **Solid Queue/Cache/Cable**, no Redis.
 - **Hotwire** (Turbo + Stimulus), **importmap** (no JS bundler), **Propshaft**, **Tailwind** via `tailwindcss-rails`. npm is only for dev tools: Playwright (system tests) and the herb ERB linter (`bin/herb`).
-- Deploy via **Kamal** (Docker) to the real host in `config/deploy.yml` (`authenticationhell.com`).
+- Deploy via **Kamal** (Docker) to the real host in `config/deploy.yml` (`authenticationhell.com`), through `.github/workflows/deploy.yml` (Factory's Deploy) on the desktop PC's self-hosted runner, which builds the game with its own Linux copy of the engine. What it needs is in the README's Deployment section.
 
 ### Commands
 ```bash
 dev-server start       # this worktree's server on its leased port (prints the URL); dev-server stop when done
 bin/setup --skip-server  # install deps (gems, npm, Playwright), prepare DB (--reset to rebuild it)
-bin/build-game         # package game/mygame/ to HTML5 into public/<env>_game_assets/ (one-shot; needs the macOS engine)
+bin/build-game         # package game/mygame/ to HTML5 into public/<env>_game_assets/ (one-shot; needs the engine)
 bin/watch-game         # build-game once, then rebuild on changes (run by the dev server)
 bin/rails test         # all tests (Minitest); append path or path:line for one
 bin/rails test:system  # Capybara + Playwright (not in bin/ci)
@@ -39,7 +39,7 @@ bin/ci                 # full CI pipeline locally (config/ci.rb)
 `dev-server start` runs `bin/dev` with `PORT` set, which runs `Procfile.dev` under foreman: web, Tailwind watcher (`css`), game watcher (`game`, `bin/watch-game`) and the HotCell sidecar (`cell`). Never run `bin/dev` directly, and never plain `bin/setup` (it execs `bin/dev` on 3000).
 
 ### CI
-There's no cloud CI — `bin/ci` (defined by `config/ci.rb`) runs everything. A `PostToolUse` hook in `.claude/settings.json` runs `bin/ci` automatically after every `git push` — don't run it yourself after pushing.
+There's no cloud CI (the only workflow is the deploy) — `bin/ci` (defined by `config/ci.rb`) runs everything. A `PostToolUse` hook in `.claude/settings.json` runs `bin/ci` automatically after every `git push` — don't run it yourself after pushing.
 
 RuboCop and Brakeman exclude only the upstream engine dirs (`game/{builds,docs,logs,samples,tmp,.dragonruby}`), DragonRuby's `game/mygame/app/repl.rb`, and the `talks/` decks (see `.rubocop.yml` / `config/brakeman.yml`). Everything else under `game/mygame/` is linted — intended.
 
@@ -80,7 +80,7 @@ Game art must be bare PNGs (only critical chunks such as IHDR/IDAT/IEND, no anci
 
 ## DragonRuby (`game/`)
 
-- The engine (`game/dragonruby`, `game/dragonruby-publish`, `game/.dragonruby/`) is gitignored and macOS-only; `.worktreeinclude` copies it into new worktrees. On Linux it's absent, so `bin/build-game` (and the dev server's `game` process) can't build there — `/game` then has no bundle. `bin/test-game` doesn't need it and runs anywhere.
+- The engine (`game/dragonruby`, `game/dragonruby-publish`, `game/.dragonruby/`) is gitignored. `.worktreeinclude` copies the macOS build into new worktrees. The deploy runner has the Linux build of the same version in `~/dragonruby-linux-amd64`, which `bin/install-game-engine` copies into its checkout; elsewhere on Linux there's none, so `bin/build-game` (and the dev server's `game` process) can't build and `/game` has no bundle. `bin/test-game` doesn't need it and runs anywhere.
 - Game entry point is `game/mygame/app/main.rb` (`tick` runs every frame, handing off to `Shell` and `Game`). `game/samples/` has examples, `game/docs/` the offline docs.
 - Everything under `game/` except `game/mygame/` is upstream — don't reformat or lint it.
 - **Editable source is `game/mygame/`** — it's what ships to `/game`.

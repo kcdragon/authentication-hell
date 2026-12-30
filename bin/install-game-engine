@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+
+engine=${1:?Usage: bin/install-game-engine <unzipped DragonRuby folder>}
+game=$(cd "$(dirname "$0")/../game" && pwd)
+
+build_of() {
+  sed -n 's/^git: *//p' "$1/VERSION.txt" 2>/dev/null
+}
+
+for part in dragonruby dragonruby-publish .dragonruby; do
+  if [ ! -e "$engine/$part" ]; then
+    echo "No DragonRuby engine in $engine: $part is missing. Unzip the release game/VERSION.txt names there." >&2
+    exit 1
+  fi
+done
+
+if [ "$(build_of "$engine")" != "$(build_of "$game")" ]; then
+  echo "The engine in $engine is build '$(build_of "$engine")', but game/VERSION.txt wants '$(build_of "$game")'." >&2
+  exit 1
+fi
+
+rm -rf "$game/.dragonruby"
+cp -R "$engine/dragonruby" "$engine/dragonruby-publish" "$engine/.dragonruby" "$game/"
+echo "Installed DragonRuby $(build_of "$game")"
