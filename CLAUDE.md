@@ -101,7 +101,7 @@ Game art must be bare PNGs (only critical chunks such as IHDR/IDAT/IEND, no anci
   - `level_api_key/{status,start,create}`
   - `levels/{complete,playing,milestone}`, `death`, `defeats`
 - **Collision → re-auth (Turbo Streams):** e.g. for TOTP, the game POSTs `totp/start` (CSRF skipped — WASM can't carry a token; still same-origin + session-gated). It records a `game_challenges` row on `Current.session` and `broadcast_append_to`s `_totp_challenge` into the permanent toast container. The toast's form posts to `totp/complete` (CSRF kept); a valid code deletes the challenge and removes the toast. The game freezes and polls `totp/status` until `locked` is false. The password and passkey challenges follow the same shape; the level challenges have their own register/submit/create steps.
-- **Cross-origin isolation** (for the WASM `SharedArrayBuffer`): `GamesController` sets COOP/COEP on `show` and `frame`, and `GameCrossOriginIsolation` middleware stamps CORP/COEP/COOP and an immutable cache header on `/<env>_game_assets/`. Suspect these headers first if the game won't load.
+- **Cross-origin isolation** (for the WASM `SharedArrayBuffer`): `GamesController` sets COOP/COEP on `show` and `frame`, and `GameCrossOriginIsolation` middleware stamps CORP/COEP/COOP on every `/<env>_game_assets/` response, with an immutable cache header on 200, 206 and 304 and `no-store` on anything else. Suspect these headers first if the game won't load.
 - **Live dev:** the dev server runs `bin/watch-game` (rebuilds on changes under `game/mygame/` only, on macOS). Publish takes a couple seconds; hard-refresh `/game`.
 
 ### Level editor (dev-only)
