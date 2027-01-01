@@ -3,6 +3,8 @@
 # the WASM runtime's Web Worker scripts ("coep-frame-resource-needs-coep-header")
 # unless the worker response itself carries COEP/COOP.
 class GameCrossOriginIsolation
+  CACHEABLE_STATUSES = [ 200, 206, 304 ].freeze
+
   def initialize(app)
     @app = app
     @assets_prefix = "/#{Rails.env}_game_assets/"
@@ -15,9 +17,15 @@ class GameCrossOriginIsolation
       headers["Cross-Origin-Resource-Policy"] = "same-origin"
       headers["Cross-Origin-Embedder-Policy"] = "require-corp"
       headers["Cross-Origin-Opener-Policy"] = "same-origin"
-      headers["cache-control"] = "public, max-age=#{1.year.to_i}, immutable"
+      headers["cache-control"] = cache_control_for(status)
     end
 
     [ status, headers, body ]
+  end
+
+  private
+
+  def cache_control_for(status)
+    CACHEABLE_STATUSES.include?(status) ? "public, max-age=#{1.year.to_i}, immutable" : "no-store"
   end
 end
