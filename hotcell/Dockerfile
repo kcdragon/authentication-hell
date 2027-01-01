@@ -24,6 +24,8 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends libvips && \
     rm -rf /var/lib/apt/lists/*
 
+RUN gem uninstall -i /usr/local/lib/ruby/gems/4.0.0 debug --all --executables --force
+
 # The cell's user: no home directory and no shell. Pick a uid your host does not also use for a person —
 # without user namespace remapping this uid is the host's uid, and Debian's own range runs to 60000, so
 # 10001 is not outside it. What isolates the cell is the container, not the number.
